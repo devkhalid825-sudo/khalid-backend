@@ -20,6 +20,7 @@ const getReviews = async (req, res) => {
     const reviewsWithUrls = reviews.map(r => ({
       ...r,
       video: r.video ? buildUrl(r.video) : r.video,
+      logo: r.logo ? buildUrl(r.logo) : r.logo,
     }));
     res.json(reviewsWithUrls);
   } catch (error) {
@@ -29,7 +30,7 @@ const getReviews = async (req, res) => {
 
 const createReview = async (req, res) => {
   try {
-    const { clientName, company, projectName, projectLink, video } = req.body;
+    const { clientName, company, projectName, projectLink, video, logo, logoWhite, quote, designation } = req.body;
     await prisma.review.updateMany({ data: { position: { increment: 1 } } });
     const review = await prisma.review.create({
       data: {
@@ -38,6 +39,10 @@ const createReview = async (req, res) => {
         projectName: projectName || null,
         projectLink: projectLink || null,
         video: normalize(video),
+        logo: logo ? normalize(logo) : null,
+        logoWhite: !!logoWhite,
+        quote: quote || null,
+        designation: designation || null,
         position: 0,
       },
     });
@@ -50,12 +55,19 @@ const createReview = async (req, res) => {
 const updateReview = async (req, res) => {
   try {
     const { id } = req.params;
-    const data = req.body;
+    const { clientName, company, projectName, projectLink, video, logo, logoWhite, quote, designation } = req.body;
     const review = await prisma.review.update({
       where: { id: parseInt(id) },
       data: {
-        ...data,
-        video: normalize(data.video),
+        clientName,
+        company: company || null,
+        projectName: projectName || null,
+        projectLink: projectLink || null,
+        video: normalize(video),
+        logo: logo ? normalize(logo) : null,
+        logoWhite: !!logoWhite,
+        quote: quote || null,
+        designation: designation || null,
       },
     });
     res.json(review);

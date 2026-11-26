@@ -15,6 +15,7 @@ const projectRoutes = require('./src/routes/projectRoutes');
 const uploadRoutes = require('./src/routes/uploadRoutes');
 const seedRoutes = require('./src/routes/seedRoutes');
 const reviewRoutes = require('./src/routes/reviewRoutes');
+const clientRoutes = require('./src/routes/clientRoutes');
 const socialMediaRoutes = require('./src/routes/socialMediaRoutes');
 const caseStudyRoutes = require('./src/routes/caseStudyRoutes');
 
@@ -179,6 +180,7 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/seed', seedRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/clients', clientRoutes);
 app.use('/api/social-media', socialMediaRoutes);
 app.use('/api/case-studies', caseStudyRoutes);
 
