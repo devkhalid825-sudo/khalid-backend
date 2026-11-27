@@ -1,29 +1,6 @@
 const prisma = require('../config/prisma');
 
-const baseUrl = () => (process.env.BACKEND_URL || process.env.API_URL || process.env.VITE_BACKEND_URL || `http://localhost:${process.env.PORT || 5003}`).replace(/\/+$/, '');
-const buildUrl = (val) => {
-  if (!val || typeof val !== 'string') return val;
-  if (val.startsWith('http') || val.startsWith('logo-text:') || val.startsWith('data:') || val.startsWith('blob:')) return val;
-  return `${baseUrl()}${val.startsWith('/') ? val : `/${val}`}`;
-};
-// Strip our own backend/frontend origins so relative paths stay portable; keep external URLs and logo-text: markers intact.
-const normalize = (val) => {
-  if (!val || typeof val !== 'string') return val;
-  const trimmed = val.trim();
-  if (trimmed.startsWith('logo-text:')) return trimmed;
-  return trimmed.replace(/^https?:\/\/(?:api\.elipsestudio\.com|elipsestudio\.com|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)/i, '');
-};
-
-const parseId = (raw) => {
-  const n = Number(raw);
-  return Number.isInteger(n) && n > 0 ? n : null;
-};
-
-const handleError = (res, e) => {
-  if (e?.status && e?.message) return res.status(e.status).json({ message: e.message });
-  if (e?.code === 'P2025') return res.status(404).json({ message: 'Record not found' });
-  return res.status(500).json({ message: e?.message || 'Server error' });
-};
+const { buildUrl, normalize, parseId, handleError } = require('../utils/mediaUrl');
 
 // Builds list/create/update/delete/reorder handlers for a model.
 const makeCrud = (model, imageField, pick) => {
