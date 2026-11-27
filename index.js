@@ -208,6 +208,10 @@ const staticPagesMeta = {
     title: `Case Studies | ${BRAND_NAME}`,
     desc: `Read detailed case studies showing how we help brands increase engagement and conversion rates through custom 3D web applications and AR/VR.`,
   },
+  clients: {
+    title: `Our Clients | ${BRAND_NAME}`,
+    desc: `Meet the brands that build with ${BRAND_NAME} across 3D visualisation, VR/AR and interactive configurator experiences.`,
+  },
   contact: {
     title: `Contact Us | ${BRAND_NAME}`,
     desc: `Get in touch with ${BRAND_NAME}. Let's discuss your next 3D, AR/VR, or web configurator project. Book a meeting or request a quote today.`,
@@ -218,7 +222,7 @@ const staticPagesMeta = {
   }
 };
 
-app.get('/:page(about|services|capabilities|portfolio|case-studies|contact|blog)', (req, res, next) => {
+app.get('/:page(about|services|capabilities|portfolio|case-studies|clients|contact|blog)', (req, res, next) => {
   const ua = req.headers['user-agent'] || '';
   if (!isSocialBot(ua)) return next();
 

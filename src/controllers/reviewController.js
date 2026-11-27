@@ -1,21 +1,22 @@
 const prisma = require('../config/prisma');
 
 const normalize = (val) => {
-  if (!val) return val;
-  // Keep YouTube URLs intact — they must remain full URLs for iframe embeds
-  if (val.includes('youtube.com') || val.includes('youtu.be')) return val;
-  return val.replace(/^https?:\/\/[^/]+/, '');
+  if (!val || typeof val !== 'string') return val;
+  const trimmed = val.trim();
+  // Keep YouTube URLs and text logo markers intact.
+  if (trimmed.includes('youtube.com') || trimmed.includes('youtu.be') || trimmed.startsWith('logo-text:')) return trimmed;
+  return trimmed.replace(/^https?:\/\/(?:api\.elipsestudio\.com|elipsestudio\.com|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)/i, '');
 };
 
 const getReviews = async (req, res) => {
   try {
     const reviews = await prisma.review.findMany({ orderBy: { position: 'asc' } });
-    const baseUrl = (process.env.VITE_BACKEND_URL || `http://localhost:${process.env.PORT || 5003}`).replace(/\/+$/, '');
+    const baseUrl = (process.env.BACKEND_URL || process.env.API_URL || process.env.VITE_BACKEND_URL || `http://localhost:${process.env.PORT || 5003}`).replace(/\/+$/, '');
     const buildUrl = (val) => {
-      if (!val) return val;
-      if (val.startsWith('http')) return val;
-      const path = val.startsWith('/') ? val : `/${val}`;
-      return `${baseUrl}${path}`;
+      if (!val || typeof val !== 'string') return val;
+      if (val.startsWith('http') || val.startsWith('logo-text:') || val.startsWith('data:') || val.startsWith('blob:')) return val;
+      const p = val.startsWith('/') ? val : `/${val}`;
+      return `${baseUrl}${p}`;
     };
     const reviewsWithUrls = reviews.map(r => ({
       ...r,
